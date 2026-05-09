@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Clock Website</title>
+<style>
+    /* Body and background */
+    body {
+        margin: 0;
+        font-family: 'Arial', sans-serif;
+        background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+        background-size: cover;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    /* Main container */
+    .container {
+        background-color: rgba(255, 255, 255, 0.85);
+        border-radius: 20px;
+        padding: 30px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        width: 90%;
+        max-width: 1200px;
+    }
+
+    /* Each block */
+    .block {
+        background-color: #fff;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        padding: 20px;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+    .block:hover {
+        transform: scale(1.05);
+    }
+
+    /* Icons */
+    .icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    /* Clock */
+    #clock {
+        font-size: 50px;
+        font-weight: bold;
+    }
+
+    /* Date */
+    #date {
+        font-size: 20px;
+        margin-top: 5px;
+    }
+
+    /* Timer & Alarm */
+    input[type="number"] {
+        width: 60px;
+        padding: 5px;
+        font-size: 16px;
+        margin: 5px 0;
+    }
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        margin-top: 10px;
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        background-color: #4CAF50;
+        color: white;
+    }
+    button:hover {
+        background-color: #45a049;
+    }
+
+    /* Theme buttons */
+    .theme-btn {
+        padding: 10px;
+        margin: 5px;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Clock Block -->
+        <div class="block">
+            <div class="icon"><i class="fa-solid fa-clock"></i></div>
+            <div id="clock">00:00:00</div>
+            <div id="date">Loading date...</div>
+        </div>
+
+        <!-- Timer Block -->
+        <div class="block">
+            <div class="icon"><i class="fa-solid fa-hourglass-half"></i></div>
+            <h3>Timer</h3>
+            <input type="number" id="timerMinutes" placeholder="Minutes">
+            <br>
+            <button onclick="startTimer()">Start Timer</button>
+            <p id="timerDisplay"></p>
+        </div>
+
+        <!-- Alarm Block -->
+        <div class="block">
+            <div class="icon"><i class="fa-solid fa-bell"></i></div>
+            <h3>Alarm</h3>
+            <input type="number" id="alarmHour" placeholder="HH" min="0" max="23"> :
+            <input type="number" id="alarmMinute" placeholder="MM" min="0" max="59">
+            <br>
+            <button onclick="setAlarm()">Set Alarm</button>
+            <p id="alarmStatus">No alarm set</p>
+        </div>
+
+        <!-- Theme Block -->
+        <div class="block">
+            <div class="icon"><i class="fa-solid fa-palette"></i></div>
+            <h3>Change Theme</h3>
+            <button class="theme-btn" style="background-color:#FFB6C1;" onclick="changeTheme('#FFB6C1')"></button>
+            <button class="theme-btn" style="background-color:#87CEFA;" onclick="changeTheme('#87CEFA')"></button>
+            <button class="theme-btn" style="background-color:#90EE90;" onclick="changeTheme('#90EE90')"></button>
+            <button class="theme-btn" style="background-color:#FFD700;" onclick="changeTheme('#FFD700')"></button>
+        </div>
+    </div>
+
+<script>
+    // ----- Clock -----
+    function updateClock() {
+        const now = new Date();
+        let h = now.getHours();
+        let m = now.getMinutes();
+        let s = now.getSeconds();
+        h = h < 10 ? '0'+h : h;
+        m = m < 10 ? '0'+m : m;
+        s = s < 10 ? '0'+s : s;
+        document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+        document.getElementById('date').textContent = now.toDateString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ----- Timer -----
+    let timerInterval;
+    function startTimer() {
+        let minutes = parseInt(document.getElementById('timerMinutes').value);
+        if(isNaN(minutes) || minutes <= 0) {
+            alert("Enter a valid number of minutes!");
+            return;
+        }
+        let time = minutes * 60;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            let mins = Math.floor(time/60);
+            let secs = time % 60;
+            mins = mins < 10 ? '0'+mins : mins;
+            secs = secs < 10 ? '0'+secs : secs;
+            document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+            if(time <= 0) {
+                clearInterval(timerInterval);
+                alert("Timer finished!");
+            }
+            time--;
+        }, 1000);
+    }
+
+    // ----- Alarm -----
+    let alarmTime = null;
+    function setAlarm() {
+        let h = parseInt(document.getElementById('alarmHour').value);
+        let m = parseInt(document.getElementById('alarmMinute').value);
+        if(isNaN(h) || isNaN(m) || h<0 || h>23 || m<0 || m>59){
+            alert("Enter valid alarm time!");
+            return;
+        }
+        alarmTime = {hour:h, minute:m};
+        document.getElementById('alarmStatus').textContent = `Alarm set for ${h}:${m < 10 ? '0'+m : m}`;
+    }
+
+    setInterval(() => {
+        if(alarmTime){
+            const now = new Date();
+            if(now.getHours() === alarmTime.hour && now.getMinutes() === alarmTime.minute && now.getSeconds() === 0){
+                alert("⏰ Alarm ringing!");
+                alarmTime = null;
+                document.getElementById('alarmStatus').textContent = "No alarm set";
+            }
+        }
+    }, 1000);
+
+    // ----- Theme Change -----
+    function changeTheme(color){
+        document.querySelector('.container').style.backgroundColor = color;
+    }
+</script>
+</body>
+</html>
